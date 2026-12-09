@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="review" android:enabled="true" android:icon="@drawable/sc_review"
+        android:shortcutShortLabel="@string/review" android:shortcutLongLabel="@string/review_long">
+        <intent android:action="android.intent.action.VIEW" android:data="spanish://review"
+            android:targetPackage="io.github.mtyoung99.spanish"
+            android:targetClass="io.github.mtyoung99.spanish.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="lesson" android:enabled="true" android:icon="@drawable/sc_lesson"
+        android:shortcutShortLabel="@string/lesson" android:shortcutLongLabel="@string/lesson_long">
+        <intent android:action="android.intent.action.VIEW" android:data="spanish://lesson"
+            android:targetPackage="io.github.mtyoung99.spanish"
+            android:targetClass="io.github.mtyoung99.spanish.MainActivity" />
+    </shortcut>
+</shortcuts>

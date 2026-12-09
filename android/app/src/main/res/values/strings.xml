@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Spanish</string>
+    <string name="review">Review</string>
+    <string name="review_long">Review words</string>
+    <string name="lesson">Lesson</string>
+    <string name="lesson_long">Next lesson</string>
+</resources>

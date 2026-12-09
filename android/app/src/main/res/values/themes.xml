@@ -1,0 +1,9 @@
+<resources>
+    <color name="ic_bg">#1F4FA3</color>
+    <color name="paper">#F6F1E6</color>
+    <style name="Theme.Spanish" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorPrimary">@color/ic_bg</item>
+        <item name="android:colorAccent">#F2A922</item>
+    </style>
+</resources>
