@@ -1125,4 +1125,273 @@ una = a; one
 vive = lives
 y = and
 ya = already
-zapatos = shoes`;
+zapatos = shoes
+acabó = ran out; finished
+aceptamos = we accept
+adelantado = in advance (por adelantado)
+afuera = outside
+aguacates = avocados
+ah = ah, oh
+algo = something; anything
+alguna = some; any
+algún = some; any
+allá = there (over there)
+amable = kind
+amarilla = yellow
+americano = americano (coffee); American
+antibiótico = antibiotic
+antiinflamatorio = anti-inflammatory
+antiácido = antacid
+arregla = (it) gets fixed (se arregla)
+arreglo = repair
+arriba = upstairs; up
+asada = grilled (carne asada = cookout)
+así = like this; so
+avenida = avenue
+aviso = heads-up; notice
+ay = oh! (surprise)
+ayudar = to help
+ayudo = I help
+bara = cheap (market call, from barato)
+basura = garbage
+bienvenido = welcome
+billetes = bills (money)
+bistec = steak
+bloqueador = sunscreen
+botella = bottle
+buen = good
+buena = good
+cafecito = little coffee
+caliente = hot
+cambiar = to change; to exchange
+caminando = walking
+campana = bell
+cancelar = to cancel
+capuchino = cappuccino
+carga = load; charge
+casi = almost
+central = central (central de autobuses = bus station)
+centro = downtown; center
+cerquita = really close
+chicos = small; kids
+chiquito = small, little
+chorizo = chorizo (spicy sausage)
+cilantro = cilantro
+cobra = (you/he) charges
+cobro = I charge
+colonia = neighborhood
+compañía = company
+completo = full; complete
+concha = concha (sweet bun with a shell top)
+conchita = little concha
+consigo = I get (find)
+correcto = correct
+cuerno = croissant (literally "horn")
+curitas = band-aids
+cuáles = which ones
+cuándo = when
+cuántos = how many
+cuénteme = tell me
+da = give (me da = can you give me)
+damos = we give (¿qué le damos? = what can we get you?)
+dar = to give
+debo = I owe; I must
+deja = (you) let, leave (¿me lo deja en...? = will you let me have it for...?)
+dejo = I leave; I let (se lo dejo = I'll let you have it)
+después = after; later
+digo = I tell; I say
+dolor = pain
+dona = donut
+doy = I give
+dulce = sweet
+durante = for (a time); during
+dígame = tell me; go ahead
+dólar = dollar
+dólares = dollars
+encantaría = (I) would love (me encantaría)
+enfrente = across, in front
+entonces = so; then
+entrada = entrance
+entendió = (you) understood
+era = (it) was
+espero = I wait for; I hope (lo espero = I'll expect you)
+exacto = exactly
+excelente = excellent
+extra = extra
+feria = small change (slang)
+fiebre = fever
+firmamos = we sign
+fondo = back (al fondo = at the back)
+garrafón = big water jug
+gotas = drops
+gripa = a cold (Mexico)
+grita = (he) shouts
+guárdelo = keep it
+hacemos = we make; we do
+haga = (it) makes (subjunctive)
+hecho = made (recién hecho = freshly made)
+hidalgo = Hidalgo (a street name, after a hero of independence)
+hielo = ice
+hondo = deep (respire hondo = breathe deeply)
+horchata = horchata (sweet rice drink)
+híjole = oh boy! (Mexico)
+incluye = (it) includes
+infección = infection
+inflamado = inflamed
+interesa = interests (me interesa = I'm interested)
+jamaica = hibiscus (agua de jamaica)
+jarabe = syrup (cough syrup)
+jitomates = tomatoes (Mexico)
+joven = young man (a polite way to address a man)
+jubilé = I retired (me jubilé)
+junto = next (junto a = next to); together
+juárez = Juárez (a street name, after President Benito Juárez)
+kilo = kilo
+kilos = kilos
+kilómetro = kilometer
+lavabo = bathroom sink
+lento = slow
+leve = mild
+limones = limes
+limpio = clean
+limón = lime
+luego = later; then
+líquidos = fluids
+mangos = mangoes
+marchante = customer, my friend (at the market)
+mascotas = pets
+medicamento = medicine
+medio = half
+mejor = better
+mejore = (you) get better (que se mejore = get well)
+mientras = as long as; while
+minutos = minutes
+minúsculas = lowercase letters
+mire = look
+mmm = hmm
+molestia = discomfort
+morelos = Morelos (a street name, after a hero of independence)
+movistar = Movistar (a phone company)
+muchos = many; a lot of
+mudar = to move (house)
+mudarme = to move (house), myself
+mudarse = to move (house)
+musiquita = little tune
+mínimo = at least; minimum
+músculo = muscle
+naranjas = oranges
+necesita = (you) need
+necesite = (you) need (subjunctive)
+nomás = just; only (Mexico)
+normalmente = usually
+ofrece = (it) offers (¿qué se le ofrece? = what can I do for you?)
+ofrezca = (you) might need (para lo que se le ofrezca)
+oiga = say, listen (to get attention)
+olla = clay pot (café de olla = spiced coffee)
+orden = order (a la orden = at your service)
+oreja = ear; oreja pastry
+otra = another; other
+otro = another; other
+oído = ear (inner ear)
+oír = to hear
+paga = (you) pay
+pandulce = pan dulce (as one word)
+papaya = papaya
+paracetamol = acetaminophen
+parada = stop (bus stop)
+parece = (it) seems
+partir = (a partir de = starting from)
+pasa = (it) comes by; happens
+paso = I pass; I come by (se los paso = I'll hand them to you)
+pastillas = pills
+pastor = al pastor (spit-roasted pork)
+pedir = to order; to ask for
+perfecto = perfect
+permite = (you) allow (¿me permite...? = may I have...?)
+permítame = allow me; give me a moment
+pero = but
+perrito = little dog
+pido = I ask for
+piensa = (you) plan; think
+pilas = batteries
+pilón = a little free extra
+piña = pineapple
+plátanos = bananas
+pone = (it) puts; plays
+pongo = I put (se los pongo = I'll put them)
+portón = gate
+preocupe = (no se preocupe = don't worry)
+preparo = I prepare
+primero = first
+principal = main
+problema = problem
+pronto = soon
+provecho = (buen provecho = enjoy your meal)
+pues = then, well
+puedo = I can
+pásele = come in, come on in
+que = that; may (que le vaya bien = take care)
+queda = (it) is left; is located (¿le queda bien? = does it work for you?)
+quedarse = to stay
+quedo = (me lo quedo = I'll take it)
+quedó = (it's) done (ya quedó = all set)
+quédese = keep (quédese con = keep)
+recetar = to prescribe
+recién = freshly; just
+recomiendo = I recommend
+redondear = to round up
+refrescos = sodas
+regresar = to come back
+regrese = come back
+rentarlo = to rent it
+repelente = repellent
+repito = I repeat
+respire = breathe
+revisarlo = to examine you (him)
+ruido = noise
+sabe = (you) know
+servir = to serve
+serían = (it) would be
+si = if
+siente = (you) feel
+sirvo = I serve
+sistema = system
+siéntese = sit down, have a seat
+suadero = suadero (beef brisket)
+sus = your; his; her
+súbase = get in (the car)
+tamarindo = tamarind
+también = also, too
+tantito = a little bit (Mexico)
+tapado = clogged
+telcel = Telcel (a phone company)
+tendrá = (you) would have
+tenga = here you go (literally "have")
+terminal = card machine
+ticket = receipt
+tiempo = time
+tipo = type (tipo de cambio = exchange rate)
+toca = (it) rings; plays
+tocan = they ring; they play
+tom = Tom (a name)
+toma = (you) take
+tomo = I take
+tortas = tortas (Mexican sandwiches)
+tos = cough
+total = total
+traiga = bring
+traigo = I bring; I have on me
+tranquilo = calm
+tráfico = traffic
+tómese = take (medicine)
+unas = some
+unos = some
+urgente = urgent
+uy = oops; oh
+vaya = go (que le vaya bien = take care)
+viene = (you) come
+visita = visit
+vitaminas = vitamins
+vuelva = come back
+ándele = alright then; go on
+órdenes = orders (a sus órdenes = at your service)`;

@@ -8,7 +8,7 @@ const RES=new Map(store.get('sp-res-v1',[]).map(r=>[r.id,r]));
 const deleting=new Set();
 const saveWords=()=>store.set('sp-words-v1',Object.fromEntries(WORDS));
 const saveRes=()=>store.set('sp-res-v1',[...RES.values()]);
-const KINDS={lesson:'Lesson',review:'Review',weak:'Weak words',test:'Unit test',match:'Speed match',verbs:'Verbs',listen:'Listening',speak:'Speaking',numbers:'Numbers',time:'Telling time'};
+const KINDS={scene:'Talk scene',lesson:'Lesson',review:'Review',weak:'Weak words',test:'Unit test',match:'Speed match',verbs:'Verbs',listen:'Listening',speak:'Speaking',numbers:'Numbers',time:'Telling time'};
 
 /* lessons done: finished lessons plus units passed with a test */
 function doneSet(){
@@ -74,12 +74,33 @@ function record(S,partial,sec){
   return o;
 }
 
+/* ---------- Talk scenes ---------- */
+/* the scene's phrases start their review schedule (phrases already learned keep theirs) */
+function learnScene(sc){
+  const day=today(),now=Date.now();let n=0;
+  for(const l of sc.learn){const k=CO.key(l.split(' = ')[0]);if(!CO.ITEMS.has(k))continue;const st=WORDS.get(k);if(st&&st.iv)continue;WORDS.set(k,SRS.learn(st,day,false,now));queueWord(k);n++}
+  if(n)saveWords();return n;
+}
+function recordScene(o){
+  const now=Date.now(),day=today(),goalWas=todayXp()>=LRN.goal;
+  const xp=Math.max(5,o.turns*2+o.stars*3);
+  const r={id:gid(),at:now,day,kind:'scene',ref:o.id,n:o.turns,ok:Math.max(0,o.turns-o.help),xp,sec:o.sec,goal:LRN.goal,stars:o.stars};
+  RES.set(r.id,r);saveRes();queueUp(r);
+  const si=streakInfo();return{xp,goalNow:!goalWas&&si.todayMet,streak:si.streak};
+}
+function sceneStars(){const b={};for(const r of RES.values())if(r.kind==='scene')b[r.ref]=Math.max(b[r.ref]||0,r.stars||0);return b}
+function drawTalk(){streakChip($('tStreak'),streakInfo());TALK.draw()}
+$('tStyle').addEventListener('click',()=>openStyle());
+
 /* ---------- Learn ---------- */
 const openUnits=new Set();
+function streakChip(el,si){
+  el.innerHTML=(si.streak?ICON.flame:ICON.flameOff)+si.streak+(si.freezes?` <span style="display:flex;align-items:center;gap:1px;font-size:13px">${ICON.snow.replace('<svg','<svg style="width:16px;height:16px"')}${si.freezes}</span>`:'');
+  el.setAttribute('aria-label',plural(si.streak,'day')+' streak'+(si.freezes?', '+plural(si.freezes,'streak freeze'):''));
+}
 function drawHome(){
   const si=streakInfo(),xp=todayXp(),g=LRN.goal,due=dueKeys().length,nl=nextLesson();
-  $('hStreak').innerHTML=(si.streak?ICON.flame:ICON.flameOff)+si.streak+(si.freezes?` <span style="display:flex;align-items:center;gap:1px;font-size:13px">${ICON.snow.replace('<svg','<svg style="width:16px;height:16px"')}${si.freezes}</span>`:'');
-  $('hStreak').setAttribute('aria-label',plural(si.streak,'day')+' streak'+(si.freezes?', '+plural(si.freezes,'streak freeze'):''));
+  streakChip($('hStreak'),si);
   const pct=Math.min(1,xp/g),C=2*Math.PI*32;
   $('goalCard').innerHTML=`<div class="ring" aria-hidden="true"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="var(--btn)" stroke-width="9"/><circle cx="38" cy="38" r="32" fill="none" stroke="${pct>=1?'var(--acc2)':'var(--acc)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" opacity="${pct>0?1:0}"/></svg><b>${pct>=1?'✓':xp}</b></div>
     <div><div class="gt">${pct>=1?'Daily goal done':`${xp} of ${g} XP today`}</div><p>${si.streak?`${plural(si.streak,'day')} in a row${si.todayMet?'':'. Keep it going today!'}`:'Meet your goal to start a streak.'}</p></div>
@@ -197,7 +218,9 @@ function drawWords(){
     if(q&&!CHK.loose(it.es+' '+it.alts.join(' ')).includes(q)&&!CHK.loose(it.en).includes(q))return false;return true};
   const L=learnedKeys().length;$('wCount').textContent=`${L} of ${CO.ITEMS.size}`;
   let h='',shown=0,total=0;
-  for(const u of CO.UNITS){const its=u.lessons.flatMap(l=>l.items).filter(pass);if(!its.length)continue;total+=its.length;if(shown>=wShow)continue;
+  const groups=CO.UNITS.map(u=>({icon:u.icon,title:u.title,its:u.lessons.flatMap(l=>l.items)}));
+  groups.push({icon:'💬',title:'Talk scenes',its:[...CO.ITEMS.values()].filter(it=>it.unit==='scenes')});
+  for(const u of groups){const its=u.its.filter(pass);if(!its.length)continue;total+=its.length;if(shown>=wShow)continue;
     h+=`<div class="wgrp">${u.icon} ${esc(u.title)}</div>`;
     for(const it of its){if(shown>=wShow)break;shown++;const lv=SRS.level(WORDS.get(it.k));h+=`<button class="wrow${lv?'':' new'}" data-k="${esc(it.k)}"><b>${esc(it.es)}</b><span>${esc(it.en)}</span>${levelBars(lv)}</button>`}}
   if(!total)h=`<p class="empty">${WF==='due'?'Nothing due right now.':WF==='learned'?'Words you learn in lessons show up here.':WF==='mastered'?'Words you know for 3 weeks or more show up here.':'No words match.'}</p>`;
@@ -208,14 +231,14 @@ $('wFilt').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('wFind').addEventListener('input',()=>{wShow=60;drawWords()});
 $('wList').addEventListener('click',e=>{if(e.target.closest('#wMore')){wShow+=100;drawWords();return}const r=e.target.closest('[data-k]');if(r)wordDetail(r.dataset.k)});
 function wordDetail(k){
-  const it=CO.ITEMS.get(k),st=WORDS.get(k),lv=SRS.level(st),l=CO.lessonOf(it.lesson);
+  const it=CO.ITEMS.get(k),st=WORDS.get(k),lv=SRS.level(st),l=CO.lessonOf(it.lesson),sc=it.scene&&SCENES.find(x=>x.id===it.scene);
   const core=CHK.base(it.art?it.es.split(' ').slice(1).join(' '):it.es);
   const ex=CO.SENTS.filter(s=>(' '+CHK.base(s.es)+' ').includes(' '+core+' ')).slice(0,3);
   sheet(`<div class="detail"><div class="say" style="justify-content:center">${spkBtn(it.es)}${spkBtn(it.es,1)}</div><div class="es">${esc(it.es)}</div><p class="en">${esc(it.en)}</p>
     ${it.alts.length?`<p class="sub" style="text-align:center">Also: ${it.alts.map(esc).join(', ')}</p>`:''}
     ${it.note?`<p class="note">${esc(it.note)}</p>`:''}
     ${ex.length?`<div class="lbl">Examples</div><ul>${ex.map(s=>`<li>${wordify(s.es)}<span class="tr">${esc(s.en)}</span></li>`).join('')}</ul>`:''}
-    <div class="kv"><span>Strength</span><b>${SRS.LEVELS[lv]} ${lv?levelBars(lv):''}</b>${st&&st.iv?`<span>Next review</span><b>${SRS.isDue(st,today())?'Due now':dayDiff(today(),st.due)===1?'Tomorrow':niceDay(st.due)}</b><span>Right / missed</span><b>${st.ok||0} / ${st.bad||0}</b>`:''}<span>Lesson</span><b>${esc(l.title)}</b></div></div>
+    <div class="kv"><span>Strength</span><b>${SRS.LEVELS[lv]} ${lv?levelBars(lv):''}</b>${st&&st.iv?`<span>Next review</span><b>${SRS.isDue(st,today())?'Due now':dayDiff(today(),st.due)===1?'Tomorrow':niceDay(st.due)}</b><span>Right / missed</span><b>${st.ok||0} / ${st.bad||0}</b>`:''}<span>${l?'Lesson':'Scene'}</span><b>${esc(l?l.title:sc?sc.title:'')}</b></div></div>
     <button class="big" data-close>Close</button>`,()=>VOICE.speak(it.es));
 }
 
@@ -239,13 +262,15 @@ function drawProg(){
   h+=`<div class="card"><h3>Course</h3>${CO.UNITS.map(u=>{const k=u.lessons.filter(l=>d.has(l.id)).length;return`<div class="prow"><em>${u.icon}</em><span>${esc(u.title)}</span><small>${k}/${u.lessons.length}</small><div class="pb"><i style="width:${Math.round(100*k/u.lessons.length)}%"></i></div></div>`}).join('')}</div>`;
   // trophies
   const best=Math.max(0,...all.filter(r=>r.kind==='match').map(r=>r.score||0));
-  const T=[['🌱','First lesson',d.size>=1],['🔥','7-day streak',si.best>=7],['🏆','30-day streak',si.best>=30],['📚','100 words',L.length>=100],['🎓','300 words',L.length>=300],['💎','50 mastered',mast>=50],
-    ['⭐','Perfect lesson',all.some(r=>r.kind==='lesson'&&r.n>0&&r.ok===r.n)],['✅','Passed a unit test',all.some(r=>r.kind==='test'&&r.pass)],['⚡','20 pairs in Speed match',best>=20],['🗣️','Speaking practice',all.some(r=>r.kind==='speak')],['🔁','10 reviews',all.filter(r=>r.kind==='review').length>=10],['🇲🇽','Whole course',d.size>=CO.LESSONS.length]];
+  const sb=sceneStars(),sv=Object.values(sb);
+  const T=[['💬','First conversation',all.some(r=>r.kind==='scene')],['🌟','3 stars in 5 scenes',sv.filter(x=>x>=3).length>=5],['🇲🇽','Every scene done',SCENES.every(x=>sb[x.id])],['🌱','First lesson',d.size>=1],['🔥','7-day streak',si.best>=7],['🏆','30-day streak',si.best>=30],['📚','100 words',L.length>=100],['📖','300 words',L.length>=300],['💎','50 mastered',mast>=50],
+    ['⭐','Perfect lesson',all.some(r=>r.kind==='lesson'&&r.n>0&&r.ok===r.n)],['✅','Passed a unit test',all.some(r=>r.kind==='test'&&r.pass)],['⚡','20 pairs in Speed match',best>=20],['🗣️','Speaking practice',all.some(r=>r.kind==='speak')],['🔁','10 reviews',all.filter(r=>r.kind==='review').length>=10],['🎓','Whole course',d.size>=CO.LESSONS.length]];
   h+=`<div class="card"><h3>Milestones</h3><div class="troph">${T.map(([e,t,on])=>`<div class="tro${on?'':' off'}"><em>${e}</em><b>${t}</b></div>`).join('')}</div></div>`;
   // history
   const rows=all.sort((a,b)=>b.at-a.at);
   h+=`<div class="card"><h3>History</h3>${rows.length?`<ul class="hist">${rows.slice(0,showN).map(r=>{const l=r.kind==='lesson'?CO.lessonOf(r.ref):null,u=r.kind==='test'?CO.unitOf(r.ref):null;
-    const what=l?l.title:u?u.title+(r.pass?' (passed)':''):r.kind==='verbs'?VB.TENSES[r.ref]||'':r.kind==='numbers'?(NRANGES[r.ref]||{}).name||'':'';
+    const scn=r.kind==='scene'?SCENES.find(x=>x.id===r.ref):null;
+    const what=scn?scn.title+' '+'★'.repeat(r.stars||0):l?l.title:u?u.title+(r.pass?' (passed)':''):r.kind==='verbs'?VB.TENSES[r.ref]||'':r.kind==='numbers'?(NRANGES[r.ref]||{}).name||'':'';
     return`<li><div><b>${esc(KINDS[r.kind]||r.kind)}</b><span>${esc(what)}${what?' · ':''}${when(r.at)}</span></div><div class="rt"><b>+${r.xp} XP</b><span>${r.kind==='match'?r.score+' pairs':r.n?Math.round(100*r.ok/r.n)+'% of '+r.n:''}</span></div></li>`}).join('')}</ul>${rows.length>showN?`<button class="more" id="moreBtn">Show more (${rows.length-showN} left)</button>`:''}`:'<p class="empty">Finish a lesson to see it here.</p>'}</div>`;
   $('progBody').innerHTML=h;
 }
@@ -259,7 +284,7 @@ const csvq=s=>{s=String(s==null?'':s);return/[",\n]/.test(s)?'"'+s.replace(/"/g,
 function splitCsv(line){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){out.push(cur);cur=''}else cur+=c}out.push(cur);return out.map(x=>x.trim())}
 const stamp=t=>{const d=new Date(t),p=x=>String(x).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 function makeCsv(){
-  const rows=[...RES.values()].sort((a,b)=>a.at-b.at).map(r=>[stamp(r.at),KINDS[r.kind]||r.kind,r.ref,r.n,r.ok,r.xp,r.sec,r.goal,r.kind==='test'?(r.pass?'passed':'not passed'):r.kind==='match'?(r.score||0)+' pairs':''].map(csvq).join(','));
+  const rows=[...RES.values()].sort((a,b)=>a.at-b.at).map(r=>[stamp(r.at),KINDS[r.kind]||r.kind,r.ref,r.n,r.ok,r.xp,r.sec,r.goal,r.kind==='test'?(r.pass?'passed':'not passed'):r.kind==='match'?(r.score||0)+' pairs':r.kind==='scene'?(r.stars||0)+' stars':''].map(csvq).join(','));
   const words=learnedKeys().map(k=>{const s=WORDS.get(k),it=CO.ITEMS.get(k);return[it.es,it.en,s.iv,(s.ef||2.5).toFixed(2),s.due,s.reps||0,s.laps||0,s.ok||0,s.bad||0,s.first?stamp(s.first):'',s.last?stamp(s.last):''].map(csvq).join(',')});
   return CSVH+'\n'+rows.join('\n')+'\n\n'+WCSVH+'\n'+words.join('\n');
 }
@@ -283,7 +308,7 @@ function importCsv(txt){
     if(mode!=='w'&&f.length>=8&&parseT(f[0])){
       const at=parseT(f[0]),kind=K2[f[1]];if(!kind)continue;
       const r={id:'imp-'+at.toString(36)+'-'+kind+'-'+f[2].replace(/[^\w]/g,'')+'-'+f[3]+'-'+f[4],at,day:today(new Date(at)),kind,ref:f[2],n:+f[3]||0,ok:+f[4]||0,xp:+f[5]||0,sec:+f[6]||0,goal:+f[7]||LRN.goal};
-      if(kind==='test')r.pass=f[8]==='passed';if(kind==='match')r.score=parseInt(f[8])||0;
+      if(kind==='test')r.pass=f[8]==='passed';if(kind==='match')r.score=parseInt(f[8])||0;if(kind==='scene')r.stars=parseInt(f[8])||0;
       if(have.has(key(r))||RES.has(r.id))continue;have.add(key(r));RES.set(r.id,r);queueUp(r);s++;
     }else if(mode==='w'&&f.length>=9){
       const k=byEs.get(f[0]);if(!k)continue;const last=parseT(f[10])||0,cur=WORDS.get(k);
@@ -367,17 +392,19 @@ $('aboutBtn').addEventListener('click',()=>{$('style').hidden=true;about()});
 if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>{if(!$('style').hidden)fillVoices()});
 
 /* ---------- navigation ---------- */
-function refresh(){if(VIEW==='home')drawHome();else if(VIEW==='prac')drawPrac();else if(VIEW==='words')drawWords();else if(VIEW==='prog')drawProg()}
+function refresh(){if(VIEW==='talk')drawTalk();else if(VIEW==='home')drawHome();else if(VIEW==='prac')drawPrac();else if(VIEW==='words')drawWords();else if(VIEW==='prog')drawProg()}
 function go(v){show(v);if(v==='prog')$('csvBox').innerHTML='';refresh();$(v).scrollTop=0}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
-const APP={home:()=>go('home'),record,nextLesson,openLesson:id=>startLesson(id),again:()=>{if(LAST)LAST();else go('home')}};
-/* Android back button: close whatever is open, then step back towards Learn. Returns false at Learn. */
+const APP={home:()=>go('home'),go,record,nextLesson,openLesson:id=>startLesson(id),again:()=>{if(LAST)LAST();else go('home')},learnScene,recordScene,sceneStars};
+/* Android back button: close whatever is open, then step back towards Talk. Returns false at Talk. */
 window.__back=()=>{
   if(!$('pop').hidden){hidePop();return true}
   const open=[...document.querySelectorAll('.modal')].filter(m=>!m.hidden);
   if(open.length){open[open.length-1].hidden=true;VOICE.stop();return true}
   if(VIEW==='ex'){$('xClose').click();return true}
-  if(VIEW!=='home'){go('home');return true}
+  if(VIEW==='talkx'){TALK.quit();return true}
+  if(VIEW==='fin'){go(RES.size&&[...RES.values()].sort((a,b)=>b.at-a.at)[0].kind==='scene'?'talk':'home');return true}
+  if(VIEW!=='talk'){go('talk');return true}
   return false;
 };
 /* open straight from a link such as index.html#review (the Android app's shortcuts use this) */
@@ -386,6 +413,6 @@ addEventListener('hashchange',deepLink);
 
 /* ---------- start ---------- */
 let TS=textScale();document.documentElement.style.setProperty('--ts',TS);
-applyTheme();go('home');deepLink();
+applyTheme();go('talk');deepLink();
 if(document.fonts&&document.fonts.load)document.fonts.load('700 20px Outfit').then(()=>{const t=textScale();if(Math.abs(t-TS)>.02){TS=t;document.documentElement.style.setProperty('--ts',TS)}}).catch(()=>{});
-window.__sp={WORDS,RES,get S(){return SES.S},record,streakInfo,dueKeys,doneSet,importCsv,makeCsv};
+window.__sp={WORDS,RES,TALK,sceneStars,get S(){return SES.S},record,streakInfo,dueKeys,doneSet,importCsv,makeCsv};

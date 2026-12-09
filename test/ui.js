@@ -72,6 +72,65 @@ const URL='http://localhost:'+(process.env.PORT||8770)+'/index.html';
     return t;
   }
   const res={};
+  /* ---------- Talk scenes ---------- */
+  const T=()=>pg.evaluate(()=>{const P=__sp.TALK.P;if(!P)return null;const N=P.sc.nodes[P.node]||{};
+    return{over:P.over,node:P.node,you:!!N.you,full:N.you?__sp.TALK.cap(__sp.TALK.sub(N.help[2],P.vars)):'',busy:document.getElementById('tSend').disabled,turns:P.turns,goals:P.goals.size,choices:document.querySelectorAll('#tChoices .opt').length}});
+  const waitTurn=async()=>{for(let k=0;k<80;k++){if(await pg.isVisible('#fin'))return null;const t=await T();if(t&&t.you&&!t.busy&&!t.over)return t;await pg.waitForTimeout(150)}throw new Error('scene stuck')};
+  const say=async txt=>{await pg.fill('#tIn',txt);await tap('#tSend');await pg.waitForTimeout(120)};
+  async function playScene(id,how){
+    await pg.evaluate(()=>{document.querySelectorAll('#nav button')[0].click()});await pg.waitForTimeout(150);
+    await tap(`[data-s=${id}]`);await pg.waitForTimeout(200);
+    if(!shots.has('scene-sheet')){shots.add('scene-sheet');await shot('scene-sheet');await fits('scene sheet')}
+    await tap(await pg.isVisible('#scRes')?'#scRes':'#scGo');await pg.waitForTimeout(300);
+    let turn=0,t;
+    let lastKey='',same=0;
+    while((t=await waitTurn())){
+      turn++;const key=t.node+'|'+t.turns;same=key===lastKey?same+1:0;lastKey=key;if(same>4||turn>60){problems.push(id+': stuck at '+t.node+' ('+how+')');await shot('stuck-'+id);break}
+      if(how==='full'&&turn===1){
+        if(!shots.has('scene-first')){shots.add('scene-first');await shot('scene-first');await fits('scene')}
+        for(let k=0;k<3;k++){await tap('#tHelp');await pg.waitForTimeout(80)}
+        if(!shots.has('scene-help')){shots.add('scene-help');await shot('scene-help');await fits('scene help')}
+        await say(t.full);continue;
+      }
+      if(how==='full'&&turn===2){
+        // ask to hear it again, then get it wrong twice: choices appear
+        await say('¿Mande?');await waitTurn();
+        await say('no sé');await waitTurn();await say('hola');const t2=await waitTurn();
+        if(!t2||!t2.choices)problems.push(id+': choices did not appear after two misses');
+        if(!shots.has('scene-choices')){shots.add('scene-choices');await shot('scene-choices');await fits('scene choices')}
+        const i=await pg.evaluate(full=>[...document.querySelectorAll('#tChoices .opt')].findIndex(b=>b.textContent===full),t2.full);
+        if(i<0)problems.push(id+': the right phrase is not among the choices');else await tap('#tChoices .opt',i);
+        continue;
+      }
+      if(how==='full'&&turn===3){
+        // leave mid-scene and come back
+        await tap('#tClose');await pg.waitForTimeout(300);
+        const resume=await pg.isVisible(`[data-s=${id}] em`);if(!resume)problems.push(id+': no Resume after leaving');
+        await shot('talk-resume');await tap(`[data-s=${id}]`);await pg.waitForTimeout(150);await tap('#scRes');await pg.waitForTimeout(400);
+        const t3=await waitTurn();if(!t3||t3.node!==t.node)problems.push(id+': resumed at a different step');
+        await say(t3.full);continue;
+      }
+      if(how==='mic'){await pg.evaluate(full=>{EAR.available=()=>true;EAR.listen=onP=>{onP&&onP(full.slice(0,5));return Promise.resolve({ok:true,guesses:['algo diferente',full.toLowerCase()]})}},t.full);await tap('#tMic');await pg.waitForTimeout(150);continue}
+      await say(t.full);
+    }
+    await pg.waitForTimeout(400);
+    if(!await pg.isVisible('#fin')){problems.push(id+': no recap');return}
+    if(!shots.has('scene-fin')){shots.add('scene-fin');await shot('scene-fin');await fits('scene recap');await pg.evaluate(()=>document.getElementById('fin').scrollTop=9999);await shot('scene-fin-2')}
+    const h=await pg.textContent('#fin h2'),stars=await pg.$$eval('#fin .starsbig .on',a=>a.length);
+    console.log('scene',id,how,'->',h.trim(),stars+' stars,',turn,'turns');
+    await tap('#finHome');await pg.waitForTimeout(200);
+  }
+  await shot('talk');await fits('talk');
+  await playScene('tacos','full');
+  await playScene('taxi','mic');
+  await playScene('recarga','typed');
+  if(process.env.ALLSCENES)for(const id of await pg.evaluate(()=>SCENES.map(s=>s.id)))if(!['tacos','taxi','recarga'].includes(id))await playScene(id,'typed');
+  await shot('talk-after');await fits('talk after');
+  res.scenes=await pg.evaluate(()=>({stars:__sp.sceneStars(),words:__sp.WORDS.size,res:[...__sp.RES.values()].filter(r=>r.kind==='scene').length}));
+  await tap('#nav button',4);await pg.waitForTimeout(150);await shot('progress-scenes');
+  if(process.env.SCENESONLY){console.log(JSON.stringify(res));console.log(problems.length?'PROBLEMS:\n'+problems.join('\n'):'layout ok');console.log(errs.length?'ERRORS:\n'+[...new Set(errs)].join('\n'):'no page errors');await b.close();process.exit(errs.length||problems.length?1:0)}
+  await fakeEar();
+  await tap('#nav button',1);await pg.waitForTimeout(150);
   await shot('home');await fits('home');
   // 1. first lesson, with some wrong answers
   await tap('#goNext');await pg.waitForTimeout(250);
@@ -81,7 +140,7 @@ const URL='http://localhost:'+(process.env.PORT||8770)+'/index.html';
   await tap('#finHome');await pg.waitForTimeout(200);await shot('home-after');await fits('home after');
   // 2. make words due (pretend it's two days later) and review
   await pg.evaluate(()=>{for(const[k,s]of __sp.WORDS){s.due='2020-01-01'}});
-  await pg.evaluate(()=>{document.querySelectorAll('#nav button')[0].click()});await pg.waitForTimeout(150);
+  await pg.evaluate(()=>{document.querySelectorAll('#nav button')[1].click()});await pg.waitForTimeout(150);
   await shot('home-due');
   await tap('#goRev');await pg.waitForTimeout(200);await play('review',4);await tap('#finHome');
   res.afterReview=await pg.evaluate(()=>{const v=[...__sp.WORDS.values()];return{iv:v.map(s=>s.iv).join(','),due:__sp.dueKeys().length}});
@@ -92,41 +151,41 @@ const URL='http://localhost:'+(process.env.PORT||8770)+'/index.html';
   await tap('#finHome');
   res.afterTest=await pg.evaluate(()=>[...__sp.doneSet()].filter(x=>x.startsWith('u2')).length);
   // 4. practice modes
-  await tap('#nav button',1);await pg.waitForTimeout(150);await shot('practice');await fits('practice');
+  await tap('#nav button',2);await pg.waitForTimeout(150);await shot('practice');await fits('practice');
   for(const g of ['weak','listen','time','speak']){
     await tap(`[data-g=${g}]`);await pg.waitForTimeout(250);
-    if(await pg.isVisible('#ex')){await play(g,6);await tap('#finHome');await tap('#nav button',1);await pg.waitForTimeout(100)}
+    if(await pg.isVisible('#ex')){await play(g,6);await tap('#finHome');await tap('#nav button',2);await pg.waitForTimeout(100)}
     else{const t=await pg.textContent('#toast');console.log(g,'not started:',t);await pg.waitForTimeout(2800)}
   }
   await tap('[data-g=verbs]');await pg.waitForTimeout(150);await shot('verbs-setup');await fits('verbs setup');
-  await tap('#vT button',1);await tap('#vS button',3);await tap('#vGo');await pg.waitForTimeout(200);await play('verbs',5);await tap('#finHome');await tap('#nav button',1);
-  await tap('[data-g=numbers]');await pg.waitForTimeout(150);await tap('#nR button',3);await tap('#nGo');await pg.waitForTimeout(200);await play('numbers',4);await tap('#finHome');await tap('#nav button',1);
+  await tap('#vT button',1);await tap('#vS button',3);await tap('#vGo');await pg.waitForTimeout(200);await play('verbs',5);await tap('#finHome');await tap('#nav button',2);
+  await tap('[data-g=numbers]');await pg.waitForTimeout(150);await tap('#nR button',3);await tap('#nGo');await pg.waitForTimeout(200);await play('numbers',4);await tap('#finHome');await tap('#nav button',2);
   // speed match: play a few boards, then let the clock run out
   await tap('[data-g=match]');await pg.waitForTimeout(250);
   for(let k=0;k<3;k++){const ex=await cur();if(ex&&ex.t==='match')await answer(ex,k===1);await pg.waitForTimeout(200)}
   await pg.evaluate(()=>{const S=__sp.S;S.left=1});await pg.waitForTimeout(1500);
   await shot('fin-match');res.match=await pg.textContent('#fin .res3');await tap('#finHome');
-  await tap('#nav button',1);await tap('[data-g=tables]');await pg.waitForTimeout(150);await tap('.verbs button',5);await pg.waitForTimeout(100);await shot('verb-table');await fits('verb table');await tap('#sheet [data-close]');
+  await tap('#nav button',2);await tap('[data-g=tables]');await pg.waitForTimeout(150);await tap('.verbs button',5);await pg.waitForTimeout(100);await shot('verb-table');await fits('verb table');await tap('#sheet [data-close]');
   // 5. words
-  await tap('#nav button',2);await pg.waitForTimeout(150);await shot('words');await fits('words');
+  await tap('#nav button',3);await pg.waitForTimeout(150);await shot('words');await fits('words');
   await pg.fill('#wFind','gracias');await pg.waitForTimeout(150);res.search=await pg.$$eval('.wrow',a=>a.length);
   await tap('.wrow');await pg.waitForTimeout(150);await shot('word-detail');await fits('word detail');await tap('#sheet [data-close]');
   await pg.fill('#wFind','');await tap('#wFilt button',4);await pg.waitForTimeout(150);res.allWords=await pg.$$eval('.wrow',a=>a.length);
   // 6. progress, Copy CSV, Import round trip
-  await tap('#nav button',3);await pg.waitForTimeout(150);await shot('progress');await fits('progress');
+  await tap('#nav button',4);await pg.waitForTimeout(150);await shot('progress');await fits('progress');
   await tap('#copyBtn');await pg.waitForTimeout(200);
   const csv=await pg.evaluate(()=>navigator.clipboard.readText().catch(()=>__sp.makeCsv()));
   res.csvLines=csv.split('\n').length;
   const before=await pg.evaluate(()=>({r:__sp.RES.size,w:__sp.WORDS.size}));
   await pg.evaluate(()=>{localStorage.clear()});await pg.reload();await pg.waitForTimeout(600);await fakeEar();
   res.cleared=await pg.evaluate(()=>__sp.RES.size+__sp.WORDS.size);
-  await tap('#nav button',3);await tap('#impBtn');await pg.fill('#impTxt',csv);await tap('#impGo');await pg.waitForTimeout(200);
+  await tap('#nav button',4);await tap('#impBtn');await pg.fill('#impTxt',csv);await tap('#impGo');await pg.waitForTimeout(200);
   res.importMsg=await pg.textContent('#impMsg');
   const after=await pg.evaluate(()=>({r:__sp.RES.size,w:__sp.WORDS.size}));
   if(before.r!==after.r||before.w!==after.w)problems.push(`import lost data: before ${JSON.stringify(before)} after ${JSON.stringify(after)}`);
   await tap('#impGo');await pg.waitForTimeout(100);res.reimport=await pg.textContent('#impMsg');
   // 7. settings and back button
-  await tap('#nav button',0);await tap('#hStyle');await pg.waitForTimeout(150);await shot('settings');await fits('settings');
+  await tap('#nav button',1);await tap('#hStyle');await pg.waitForTimeout(150);await shot('settings');await fits('settings');
   await tap('#themes .sty',3);await pg.waitForTimeout(100);await pg.evaluate(()=>document.querySelector('#style .sheet').scrollTop=0);await shot('settings-noche');
   await tap('#styDone');await shot('home-noche');await fits('home noche');
   await tap('#goNext');await pg.waitForTimeout(250);await shot('ex-noche');

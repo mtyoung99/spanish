@@ -21,11 +21,11 @@ const ICON={
   book:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>',
   table:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/></svg>'
 };
-let VIEW='home';
-const TABS=['home','prac','words','prog'];
+let VIEW='talk';
+const TABS=['talk','home','prac','words','prog'];
 function show(v){
   VIEW=v;
-  for(const id of ['home','prac','words','prog','ex','fin'])$(id).hidden=id!==v;
+  for(const id of ['talk','home','prac','words','prog','ex','talkx','fin'])$(id).hidden=id!==v;
   $('nav').hidden=!TABS.includes(v);
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   hidePop();

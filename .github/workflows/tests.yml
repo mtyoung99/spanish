@@ -1,4 +1,4 @@
-# Checks the course text, every verb form, numbers, answer marking and the review schedule.
+# Checks the course text, every verb form, numbers, answer marking, the review schedule and every Talk scene.
 name: Tests
 
 on:
@@ -16,3 +16,4 @@ jobs:
         with:
           node-version: '22'
       - run: node test/engine.test.js
+      - run: node test/scenes.test.js

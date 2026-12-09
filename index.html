@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Spanish</title>
-<meta name="claude:search" content="Learn Mexican Spanish on your phone: short lessons for a beginner moving to or retiring in Mexico (greetings, numbers and prices, food, directions, family, shopping, travel, renting a home, the doctor, the bank, paperwork, the past tense, small talk with neighbors). Words come back for review just before you'd forget them. Listen to every word in a Mexican voice, say it out loud and get checked, type answers with accent keys, build sentences from tiles, match pairs, verb drills in four tenses, numbers and prices by ear, telling the time. Daily goal and streak, progress tracking, word list with look-ups, styles and sound.">
+<meta name="claude:search" content="Learn Mexican Spanish on your phone by talking your way through everyday scenes in Mexico (tacos, the street market, a taxi, the pharmacy, neighbors, directions, a café, renting an apartment, the doctor, a phone top-up, the plumber, the bank), with key-word, starter and full-phrase help, and no AI needed. Plus short lessons for a beginner moving to or retiring in Mexico (greetings, numbers and prices, food, directions, family, shopping, travel, renting a home, the doctor, the bank, paperwork, the past tense, small talk with neighbors). Words come back for review just before you'd forget them. Listen to every word in a Mexican voice, say it out loud and get checked, type answers with accent keys, build sentences from tiles, match pairs, verb drills in four tenses, numbers and prices by ear, telling the time. Daily goal and streak, progress tracking, word list with look-ups, styles and sound.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e6">
 <link rel="icon" href="icon-192.png">
@@ -19,7 +19,7 @@
 /* VOICE: a patient, cheerful tutor; short plain English, the Spanish always big and tappable
    IDEA: Mexican talavera tile: cream glazed paper, cobalt blue, marigold (cempasúchil) for streaks and rewards
    COLOUR+TYPE: four styles (Talavera, Mercado terracotta, Jacaranda purple, Noche dark); green for right, brick red for wrong; Outfit
-   LAYOUT: portrait: tab screens (Learn, Practice, Words, Progress) with a bottom bar; lessons full screen with one exercise at a time and the button at the bottom */
+   LAYOUT: portrait: tab screens (Talk, Learn, Practice, Words, Progress) with a bottom bar; lessons full screen with one exercise at a time and the button at the bottom */
 :root{color-scheme:light;--bg:#f6f1e6;--card:#fffdf8;--ink:#1b2742;--mute:#5d6680;--line:#e6dfcf;--btn:#efe8d8;--acc:#1f4fa3;--acci:#fff;--acc2:#f2a922;--acc2i:#3a2400;--soft:#e3ebfa;--ok:#2c8a4b;--oksoft:#dcf1e1;--bad:#c2412f;--badsoft:#f9e0db;--tile:#fff;--tileb:#d9d0bd;--shadow:0 8px 20px -14px rgba(20,30,60,.45);--navh:64px;--ts:1}
 body.mercado{--bg:#fbefe3;--card:#fffaf4;--ink:#3a1f14;--mute:#7a5b4c;--line:#efdccb;--btn:#f5e3d2;--acc:#b9502a;--acc2:#16857f;--acc2i:#fff;--soft:#f8e1d3}
 body.jacaranda{--bg:#f3eef9;--card:#fdfbff;--ink:#2a2140;--mute:#685f80;--line:#e3dbef;--btn:#ebe3f6;--acc:#6646b0;--acc2:#e89a2c;--soft:#e8e0f7}
@@ -42,7 +42,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--navh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);z-index:20}
 #nav[hidden]{display:none}
 #nav div{display:flex;width:100%;max-width:720px}
-#nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:500;color:var(--mute);line-height:1.1;overflow:hidden}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:calc(min(calc(12.5px * var(--ts)),15px) / var(--ts));font-weight:500;color:var(--mute);line-height:1.1;overflow:hidden}
 #nav button.on{color:var(--acc);font-weight:600}
 #nav button.on svg{stroke-width:2.4}
 
@@ -279,6 +279,91 @@ body.noche #fb .fbs{background:rgba(0,0,0,.25)}
 .watch li{padding:4px 0}
 .watch b{color:var(--acc)}
 
+/* ---------- Talk: scene list ---------- */
+.scenes{display:flex;flex-direction:column;gap:8px}
+.scard{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--shadow);text-align:left;width:100%}
+.scard:active{transform:translateY(1px)}
+.scard.next{box-shadow:0 0 0 3px var(--acc2),var(--shadow)}
+.sicon{width:50px;height:50px;border-radius:15px;background:var(--soft);display:grid;place-items:center;font-size:calc(27px/var(--ts));flex:none}
+.sbody{display:flex;flex-direction:column;gap:1px}
+.sbody b{font-size:17px;line-height:1.2}
+.sbody span{font-size:14px;color:var(--mute);line-height:1.25}
+.sbody .sgoal{font-size:13.5px;color:var(--ink);opacity:.8}
+.sstars{display:flex;gap:1px;color:var(--line);font-size:calc(19px/var(--ts));white-space:nowrap}
+.sstars i{font-style:normal}.sstars i.on{color:var(--acc2)}
+.sstars em{font-style:normal;font-size:13px;font-weight:600;color:var(--acc);background:var(--soft);padding:3px 8px;border-radius:10px}
+.tintro{margin:0;color:var(--mute);font-size:15px;line-height:1.35}
+/* ---------- Talk: the conversation ---------- */
+#talkx{gap:8px}
+#talkx .xtop{flex:none}
+.ttl{flex:1;font-size:18px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgbtn{min-height:36px;padding:0 12px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+.tgoals{display:flex;flex-wrap:wrap;gap:5px;flex:none;padding:1px}.tgoals[hidden]{display:none}
+.tgoals span{flex:0 1 auto;font-size:13.5px;padding:3px 10px;border-radius:14px;background:var(--btn);color:var(--mute);line-height:1.25}
+.tgbtn[aria-expanded=true]{background:var(--acc);color:var(--acci)}
+.bub.sys ul{list-style:none;margin:6px 0 0;padding:0;text-align:left;display:inline-block}
+.bub.sys li{color:var(--ink);padding:1px 0}
+.bub.gl{align-self:center;max-width:none;background:var(--oksoft);color:var(--ok);font-weight:600;font-size:14.5px;padding:4px 12px;border-radius:14px;text-align:center}
+.tgoals span.done{background:var(--oksoft);color:var(--ok);font-weight:600}
+.chat{flex:1 1 auto;min-height:80px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:8px;padding:4px 2px 6px;overscroll-behavior:contain}
+.chat>*{flex:none}
+.bub{max-width:90%;border-radius:18px;padding:8px 12px;line-height:1.35}
+.bub.in{animation:up .25s ease-out}
+.bub.npc{align-self:flex-start;background:var(--card);box-shadow:var(--shadow);border-bottom-left-radius:6px}
+.bub.you{align-self:flex-end;background:var(--acc);color:var(--acci);border-bottom-right-radius:6px;font-size:17px;font-weight:500}
+.bub.sys{align-self:stretch;max-width:none;background:var(--soft);text-align:center;font-size:14.5px}
+.bub.sys b{display:block;font-size:16px}.bub.sys span{display:block;color:var(--mute)}
+.bub .who{font-size:13px;font-weight:600;color:var(--mute)}
+.bub .who small{font-weight:500;font-size:12.5px}
+.bub .es{margin:2px 0;font-size:19px;font-weight:500;color:var(--ink);-webkit-user-select:text;user-select:text}
+.bub .en{margin:0 0 2px;color:var(--mute);font-size:14.5px}
+.bub .en[hidden]{display:none}
+.bacts{display:flex;gap:6px;margin-top:4px}
+.bacts button{min-width:40px;height:34px;border-radius:10px;background:var(--btn);display:grid;place-items:center;color:var(--acc);font-weight:700;font-size:13px;padding:0 8px}
+.bacts svg{width:20px;height:20px}
+.bacts .ten.on,.bacts .on{background:var(--acc);color:var(--acci)}
+.tdock{flex:none;display:flex;flex-direction:column;gap:8px}
+.tdock>*{flex:none}
+.tdtop{display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow-y:auto;overflow-x:hidden;padding:1px 1px 3px}
+.tdtop>*{flex:none}
+.ttask{margin:0;background:var(--card);border-radius:14px;padding:8px 12px;font-size:15.5px;line-height:1.3;border-left:5px solid var(--acc2);box-shadow:var(--shadow)}
+.ttask b{color:var(--acc)}
+.thint:empty{display:none}
+.thint p{margin:0 0 6px;background:var(--soft);border-radius:12px;padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15.5px}
+.thint p:last-child{margin:0}
+.thint .lab{font-size:12px;font-weight:600;text-transform:uppercase;color:var(--acc);letter-spacing:.5px;width:100%}
+.thint b{font-size:18px}
+.thint small{width:100%;color:var(--mute);font-size:14px}
+.spk.mini{width:36px;height:36px;border-radius:11px;box-shadow:none}.spk.mini svg{width:20px;height:20px}
+#tChoices{display:grid;gap:6px}#tChoices:empty{display:none}
+#tChoices .opt{min-height:48px;font-size:17px}
+#tAccRow[hidden]{display:none}
+.tin{display:flex;gap:6px;align-items:center}
+.tin input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--tileb);background:var(--tile);color:var(--ink);font:inherit;font-size:17px;padding:0 12px;-webkit-user-select:text;user-select:text}
+.tin input:focus{border-color:var(--acc);outline:none}
+#tAcc{font-weight:700;font-size:19px}#tAcc.on{background:var(--acc);color:var(--acci)}
+.iconb.send{background:var(--acc);color:var(--acci)}
+.trow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.tmic{width:62px;height:62px;border-radius:50%;background:var(--acc);color:var(--acci);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.tmic svg{width:30px;height:30px}
+.tmic.on{background:var(--bad);animation:pulse 1s infinite}
+.thelp,.trep{min-height:48px;border-radius:14px;background:var(--btn);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:15.5px;line-height:1.15}
+.thelp{background:var(--acc2);color:var(--acc2i)}
+.trep svg{width:22px;height:22px}
+/* scene recap */
+.starsbig{font-size:calc(46px/var(--ts));letter-spacing:6px;color:var(--line);line-height:1}
+.starsbig span{display:inline-block;animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+.starsbig span:nth-child(2){animation-delay:.15s}.starsbig span:nth-child(3){animation-delay:.3s}
+.starsbig .on{color:var(--acc2)}
+.said{list-style:none;margin:0;padding:0}
+.said li{padding:8px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.said li:first-child{border-top:0}
+.said .tk{width:100%;font-size:13px;color:var(--mute);line-height:1.25}
+.said .alt{width:100%;font-size:14.5px;color:var(--mute);line-height:1.35}
+.said .alt i{color:var(--ink);font-style:normal;font-weight:600}
+.fbs.mini{width:32px;height:32px;border-radius:10px;background:var(--btn);display:inline-grid;place-items:center;color:var(--acc);vertical-align:middle}
+.fbs.mini svg{width:18px;height:18px}
+
 /* ---------- sheets ---------- */
 .modal{position:fixed;inset:0;display:grid;place-items:end center;background:rgba(15,20,35,.5);padding:12px;z-index:100}
 .modal[hidden]{display:none}
@@ -319,7 +404,16 @@ select.vsel{width:100%;min-height:46px;border-radius:12px;border:1px solid var(-
 </style>
 </head><body>
 
-<section class="scr" id="home">
+<section class="scr" id="talk">
+<div class="htop"><h1>Talk</h1>
+<span class="chip" id="tStreak" aria-label="Day streak"></span>
+<button class="iconb" id="tStyle" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
+<div class="tilebar" aria-hidden="true"></div>
+<p class="tintro">Everyday moments in Mexico. You have a goal; say your lines in Spanish to get it done. Help is there when you need it.</p>
+<div class="scenes" id="scenes"></div>
+</section>
+
+<section class="scr" id="home" hidden>
 <div class="htop"><h1>Spanish</h1>
 <span class="chip" id="hStreak" aria-label="Day streak"></span>
 <button class="iconb" id="hStyle" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
@@ -349,7 +443,8 @@ select.vsel{width:100%;min-height:46px;border-radius:12px;border:1px solid var(-
 </section>
 
 <nav id="nav"><div>
-<button data-v="home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h6"/></svg>Learn</button>
+<button data-v="talk" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-3a2 2 0 0 1-1.7-1"/></svg>Talk</button>
+<button data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h6"/></svg>Learn</button>
 <button data-v="prac"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Practice</button>
 <button data-v="words"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Words</button>
 <button data-v="prog"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 16v-5"/><path d="M11 16V6"/><path d="M16 16v-8"/><path d="M21 16v-3"/></svg>Progress</button>
@@ -363,6 +458,23 @@ select.vsel{width:100%;min-height:46px;border-radius:12px;border:1px solid var(-
 <div id="fb" hidden aria-live="polite"></div>
 <button class="skip" id="xSkip" hidden></button>
 <button class="big" id="xbtn" disabled>Check</button>
+</div>
+</section>
+
+<section class="scr full" id="talkx" hidden>
+<div class="xtop"><button class="iconb" id="tClose" aria-label="Leave the scene"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<b class="ttl" id="tTitle"></b><button class="tgbtn" id="tGoalsBtn" aria-label="Goals"></button></div>
+<div class="tgoals" id="tGoals" hidden></div>
+<div class="chat" id="chat" aria-live="polite"></div>
+<div class="tdock">
+<div class="tdtop">
+<p class="ttask" id="tTask"></p>
+<div class="thint" id="tHint"></div>
+<div id="tChoices"></div>
+</div>
+<div id="tAccRow" hidden></div>
+<div class="tin"><button class="iconb" id="tAcc" aria-label="Spanish letters">ñ</button><input id="tIn" type="text" placeholder="Say it or type it in Spanish" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="Your line in Spanish"><button class="iconb send" id="tSend" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg></button></div>
+<div class="trow"><button class="thelp" id="tHelp">Help</button><button class="tmic" id="tMic" aria-label="Speak"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="trep" id="tReplay" aria-label="Hear it again slowly"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c0-4 3-7 7-7s7 3 7 7z"/><path d="M17 15h2.5a1.5 1.5 0 0 0 0-3H17"/><path d="M6 17v2M14 17v2"/><circle cx="10" cy="7" r="1" fill="currentColor"/></svg>Again</button></div>
 </div>
 </section>
 
@@ -399,11 +511,13 @@ select.vsel{width:100%;min-height:46px;border-radius:12px;border:1px solid var(-
 <script src="js/course.js"></script>
 <script src="js/check.js"></script>
 <script src="js/numbers.js"></script>
+<script src="js/scenes.js"></script>
 <script src="js/conj.js"></script>
 <script src="js/srs.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/exercises.js"></script>
 <script src="js/session.js"></script>
+<script src="js/talk.js"></script>
 <script src="js/app.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"&&location.hostname!=="appassets.androidplatform.net"&&!window.claude)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}))</script>
 </body></html>
