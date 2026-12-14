@@ -2,9 +2,9 @@
 // on the first open; the time stamp skips GitHub's 10-minute server copy) and fall back to the saved copy offline.
 // Other files are served from the saved copy and refreshed in the background.
 // Bump CACHE with every update.
-const CACHE = 'spanish-v2';
+const CACHE = 'spanish-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
-  'js/settings.js', 'js/sound.js', 'js/voice.js', 'js/listen.js', 'js/content.js', 'js/course.js', 'js/check.js', 'js/numbers.js', 'js/scenes.js', 'js/conj.js', 'js/srs.js', 'js/ui.js', 'js/exercises.js', 'js/session.js', 'js/talk.js', 'js/app.js',
+  'js/backdrop.js', 'js/settings.js', 'js/sound.js', 'js/voice.js', 'js/listen.js', 'js/content.js', 'js/course.js', 'js/check.js', 'js/numbers.js', 'js/scenes.js', 'js/conj.js', 'js/srs.js', 'js/ui.js', 'js/exercises.js', 'js/session.js', 'js/talk.js', 'js/app.js',
   'fonts/outfit-400.woff2', 'fonts/outfit-500.woff2', 'fonts/outfit-600.woff2', 'fonts/outfit-700.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

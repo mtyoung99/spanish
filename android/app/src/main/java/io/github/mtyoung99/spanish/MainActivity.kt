@@ -27,6 +27,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONArray
 import org.json.JSONObject
@@ -73,6 +74,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             .build()
 
         web = WebView(this).apply {
+            addJavascriptInterface(Bars(), "AppBars")
             setBackgroundColor(paper)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -237,6 +239,21 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         linkFrom(intent)?.let { web.evaluateJavascript("location.hash='';location.hash='$it'", null) }
+    }
+
+    /** Called from the page as window.AppBars: colours the strips behind the status and navigation bars
+     *  to match the chosen background, with light or dark bar icons to suit. */
+    inner class Bars {
+        @JavascriptInterface
+        fun setBackground(r: Int, g: Int, b: Int) = runOnUiThread {
+            val c = Color.rgb(r, g, b)
+            web.setBackgroundColor(c); (web.parent as? FrameLayout)?.setBackgroundColor(c)
+            val light = (0.299 * r + 0.587 * g + 0.114 * b) > 140
+            WindowInsetsControllerCompat(window, window.decorView).apply {
+                isAppearanceLightStatusBars = light
+                isAppearanceLightNavigationBars = light
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

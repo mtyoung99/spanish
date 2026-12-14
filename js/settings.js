@@ -14,7 +14,7 @@ const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 
 /* ---------- options ---------- */
 // look
-let OPT=Object.assign({theme:'talavera'},store.get('sp-style-v1',{}));
+let OPT=Object.assign({theme:'talavera',bg:'',bgmove:true},store.get('sp-style-v1',{}));
 // sound and voice. rate .9 is a little slower than natural speech, easier for learners
 let SO=Object.assign({sfx:true,music:false,vol:.3,mute:false,voiceName:'',rate:.9,auto:true},store.get('sp-sound-v1',{}));
 // how you learn
