@@ -293,6 +293,11 @@ body.noche #fb .fbs{background:rgba(0,0,0,.25)}
 .sstars i{font-style:normal}.sstars i.on{color:var(--acc2)}
 .sstars em{font-style:normal;font-size:13px;font-weight:600;color:var(--acc);background:var(--soft);padding:3px 8px;border-radius:10px}
 .tintro{margin:0;color:var(--mute);font-size:15px;line-height:1.35}
+/* a chosen background (Style > Background) shows behind the tab screens; text straight on it turns light.
+   Lessons, scenes and their results keep the plain page so reading and typing stay easy. */
+[data-bdx] .htop h1{color:#f5f0e2}
+[data-bdx] .tintro,[data-bdx] .wgrp,[data-bdx] .sync{color:rgba(245,240,226,.8)}
+[data-bdx] .scr.full{background:var(--bg);box-shadow:0 0 0 100vmax var(--bg)}
 /* ---------- Talk: the conversation ---------- */
 #talkx{gap:8px}
 #talkx .xtop{flex:none}
@@ -493,6 +498,7 @@ select.vsel{width:100%;min-height:46px;border-radius:12px;border:1px solid var(-
 <button class="lnk2" id="voiceTest">Hear the voice</button>
 <p class="wn" id="voiceNote"></p>
 <div class="lbl">Style</div><div class="stys" id="themes"></div>
+<div class="lbl">Background</div><div id="bgSet"></div>
 <div class="lbl">Sound effects</div><div class="chipset" id="sfxSet"></div>
 <div class="lbl">Background music</div><div class="chipset" id="musSet"></div>
 <div class="vol"><span>Music volume</span><input type="range" id="musVol" min="0" max="1" step="0.05" aria-label="Music volume"></div>
@@ -503,6 +509,7 @@ select.vsel{width:100%;min-height:46px;border-radius:12px;border:1px solid var(-
 <div id="pop" hidden></div>
 <div id="toast" aria-live="polite"></div>
 
+<script src="js/backdrop.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/voice.js"></script>

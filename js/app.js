@@ -358,7 +358,9 @@ async function pump(){if(upBusy)return;upBusy=true;while(up.length){const u=up.s
 
 /* ---------- settings ---------- */
 const THEMES={talavera:['Talavera','#f6f1e6','#1f4fa3'],mercado:['Mercado','#fbefe3','#b9502a'],jacaranda:['Jacaranda','#f3eef9','#6646b0'],noche:['Noche','#111827','#6fa2ff']};
-function applyTheme(){document.body.className=OPT.theme==='talavera'?'':OPT.theme;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=OPT.theme==='noche'?'#111827':THEMES[OPT.theme][1];try{if(window.SpanishApp&&window.SpanishApp.setDark)window.SpanishApp.setDark(OPT.theme==='noche')}catch(e){}}
+function applyTheme(){document.body.className=OPT.theme==='talavera'?'':OPT.theme;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=OPT.theme==='noche'?'#111827':THEMES[OPT.theme][1];try{if(window.SpanishApp&&window.SpanishApp.setDark)window.SpanishApp.setDark(OPT.theme==='noche')}catch(e){}
+  // a chosen background (the same set as Solitaire's tables) sits behind every screen; the bars take its colour
+  const edge=BACKDROP.set(OPT.bg,OPT.bgmove,OPT.theme==='noche');if(edge){if(m)m.content=edge;BACKDROP.bars(edge)}}
 function chipset(id,opts,cur,on){const el=$(id);el.innerHTML=opts.map(([k,l])=>`<button data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;on(b.dataset.k);el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}}
 function openStyle(){
   chipset('goalSet',GOALS.map(g=>[g.xp,`${g.name} <small>${g.xp} XP</small>`]),LRN.goal,k=>{LRN.goal=+k;saveLRN()});
@@ -372,8 +374,11 @@ function openStyle(){
   chipset('vibSet',[[1,'On'],[0,'Off']],LRN.vib===false?0:1,k=>{LRN.vib=k==='1';saveLRN();if(LRN.vib)buzz(40)});
   $('musVol').value=SO.vol;
   $('themes').innerHTML=Object.entries(THEMES).map(([k,[n,bg,a]])=>`<button class="sty" data-k="${k}" aria-pressed="${k===OPT.theme}"><i style="background:linear-gradient(135deg,${bg} 0 55%,${a} 55%)"></i>${n}</button>`).join('');
+  drawBg();
   fillVoices();$('style').hidden=false;$('style').querySelector('.sheet').scrollTop=0;
 }
+function drawBg(){BACKDROP.picker($('bgSet'),{value:OPT.bg,move:OPT.bgmove,night:OPT.theme==='noche',orig:{name:'Original',bg:'var(--bg)'},accent:'var(--acc)',
+  onChange:(v,mv)=>{OPT.bg=v;OPT.bgmove=mv;saveOPT();applyTheme();drawBg()}})}
 function fillVoices(){
   const sel=$('voiceSel'),note=$('voiceNote');
   if(VOICE.isApp){sel.hidden=true;note.textContent=VOICE.hasSpanish()?'Uses your phone\'s Spanish voice (Mexico, or US Spanish if there is none).':'Your phone has no Spanish voice yet. Settings > General management > Text-to-speech > Preferred engine: Google > settings > Install voice data > Spanish (Mexico or United States).';return}
@@ -384,7 +389,7 @@ function fillVoices(){
 }
 $('voiceSel').addEventListener('change',e=>{SO.voiceName=e.target.value;saveSO();VOICE.speak('Hola, mucho gusto.')});
 $('voiceTest').addEventListener('click',()=>VOICE.speak('Hola, buenos días. ¿Cómo está usted?'));
-$('themes').addEventListener('click',e=>{const b=e.target.closest('.sty');if(!b)return;OPT.theme=b.dataset.k;saveOPT();applyTheme();$('themes').querySelectorAll('.sty').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('themes').addEventListener('click',e=>{const b=e.target.closest('.sty');if(!b)return;OPT.theme=b.dataset.k;saveOPT();applyTheme();drawBg();$('themes').querySelectorAll('.sty').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('musVol').addEventListener('input',e=>{SO.vol=+e.target.value;saveSO();SND.music()});
 $('hStyle').addEventListener('click',openStyle);
 $('styDone').addEventListener('click',()=>{$('style').hidden=true;refresh()});
